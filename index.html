@@ -87,9 +87,13 @@ body{font-family:Inter,"Segoe UI",system-ui,sans-serif}
 .tl{justify-content:center;gap:10px;padding-bottom:2px!important}
 .tl button{font-size:17px;padding:3px 8px}
 .it{font-size:13.5px}
-.it.on{background:var(--sel);color:var(--tx)}
-.fo{font-size:13.5px;color:var(--tx);margin:2px 6px}
-.fo:hover{background:var(--bd)}
+.it.on{background-color:var(--sel);color:var(--tx)}
+.fo{font-size:13.5px;color:var(--tx);margin:2px 0;padding-right:4px;border-radius:5px}
+.ch{display:inline-block;width:16px;font-size:10px;text-align:center;margin-right:2px}
+#cm{position:fixed;z-index:30;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:4px;display:none;min-width:180px;box-shadow:0 4px 18px #0003}
+#cm div{padding:6px 10px;border-radius:5px;cursor:pointer;font-size:13px}
+#cm div:hover{background-color:var(--sel)}
+.fo:hover{background-color:var(--bd)}
 @media(hover:hover){.fo b{opacity:0}.fo:hover b{opacity:1}}
 .bot{align-items:center}
 #side{min-width:0;overflow:hidden}
@@ -178,7 +182,8 @@ function drawTree() {
   const names = Object.keys(notes)
     .filter(n => (!q || n.toLowerCase().includes(q) || notes[n].b.toLowerCase().includes(q)) && (!activeTag || tagsOf(notes[n].b).includes(activeTag)))
     .sort((a, b) => fold(a).localeCompare(fold(b)) || a.localeCompare(b));
-  const item = (n, d) => `<div class="it${n === cur ? ' on' : ''}" data-n="${esc(n)}" style="padding-left:${10 + d * 12}px">${esc(n.split('/').pop())}</div>`;
+  const gd = d => d ? `background-image:${Array.from({ length: d }, () => 'linear-gradient(var(--bd),var(--bd))').join(',')};background-position:${Array.from({ length: d }, (_, k) => 5 + 12 * k + 'px 0').join(',')};background-size:1px 100%;background-repeat:no-repeat` : '';
+  const item = (n, d) => `<div class="it${n === cur ? ' on' : ''}" data-n="${esc(n)}" style="padding-left:${10 + d * 12}px;${gd(d)}">${esc(n.split('/').pop())}</div>`;
   const byF = {}; names.forEach(n => (byF[fold(n)] ??= []).push(n));
   const fset = new Set();
   [...Object.keys(notes).map(fold), ...folders].forEach(f => { const p = f.split('/'); if (p[0]) for (let i = 1; i <= p.length; i++) fset.add(p.slice(0, i).join('/')); });
@@ -189,7 +194,7 @@ function drawTree() {
     if (filt && !names.some(inside)) continue;
     if (p.slice(0, -1).some((_, i) => shut.includes(p.slice(0, i + 1).join('/')))) continue;
     const sh = shut.includes(f), empty = !Object.keys(notes).some(inside);
-    h += `<div class="fo" data-f="${esc(f)}" style="padding-left:${d * 12}px"><span>${sh ? '▸' : '▾'} ${esc(p[d])}</span><span>${empty ? `<b data-del="${esc(f)}" title="Boş qovluğu sil">✕</b>` : ''}<b data-add="${esc(f)}" title="Bu qovluqda yeni qeyd">＋</b></span></div>`;
+    h += `<div class="fo" data-f="${esc(f)}" style="padding-left:${d * 12}px;${gd(d)}"><span><span class="ch">${sh ? '▸' : '▾'}</span>${esc(p[d])}</span><span>${empty ? `<b data-del="${esc(f)}" title="Boş qovluğu sil">✕</b>` : ''}<b data-addf="${esc(f)}" title="Alt qovluq">⊞</b><b data-add="${esc(f)}" title="Bu qovluqda yeni qeyd">＋</b></span></div>`;
     if (!sh) h += (byF[f] || []).map(n => item(n, d + 1)).join('');
   }
   $('#tree').innerHTML = h || '<div class="fo">Heç nə tapılmadı</div>';
@@ -243,19 +248,12 @@ $('#ed').onkeydown = e => {
 $('#q').oninput = drawTree;
 $('#tree').onclick = e => {
   const t = e.target, d = t.dataset, sv = () => { localStorage.setItem('folders', JSON.stringify(folders)); localStorage.setItem('shut', JSON.stringify(shut)); };
+  if (d.addf) { newFolder(d.addf); return; }
   if (d.add) { const n = prompt('Qeydin adı (' + d.add + '/ içində):'); if (n && n.trim()) openNote(d.add + '/' + n.trim()); return; }
   if (d.del) { folders = folders.filter(x => x !== d.del && !x.startsWith(d.del + '/')); sv(); drawTree(); return; }
   if (d.n) { openNote(d.n); return; }
   const f = t.closest('[data-f]');
   if (f) { const k = f.dataset.f; shut = shut.includes(k) ? shut.filter(x => x !== k) : [...shut, k]; sv(); drawTree(); }
-};
-$('#nf').onclick = () => {
-  const f = (prompt('Qovluğun adı (alt qovluq üçün: A/B):') || '').trim().replace(/^\/+|\/+$/g, '');
-  if (!f) return;
-  if (!folders.includes(f)) folders.push(f);
-  localStorage.setItem('folders', JSON.stringify(folders)); drawTree();
-  const n = prompt('Bu qovluqda ilk qeydin adı (boş burax — sonra əlavə edərsən):');
-  if (n && n.trim()) openNote(f + '/' + n.trim());
 };
 $('#tags').onclick = e => { const t = e.target.dataset.t; if (t) { activeTag = activeTag === t ? null : t; drawTree(); } };
 $('#pv').onclick = e => {
@@ -448,6 +446,53 @@ $('#rb-daily').onclick = daily;
 $('#rb-tpl').onclick = tpl;
 $('#rb-cmd').onclick = () => $('#cp').click();
 $('#rb-theme').onclick = theme;
+
+/* ---- v4: nested folders, folder rename/delete, context menu ---- */
+const sv2 = () => { localStorage.setItem('folders', JSON.stringify(folders)); localStorage.setItem('shut', JSON.stringify(shut)); };
+function newFolder(parent) {
+  const f = (prompt(parent ? `Alt qovluğun adı (${parent}/ içində):` : 'Qovluğun adı (alt qovluq üçün: A/B):') || '').trim().replace(/^\/+|\/+$/g, '');
+  if (!f) return;
+  const full = parent ? parent + '/' + f : f;
+  if (!folders.includes(full)) folders.push(full);
+  shut = shut.filter(x => x !== parent); sv2(); drawTree();
+}
+const newNoteIn = f => { const n = prompt(`Qeydin adı (${f}/ içində):`); if (n && n.trim()) openNote(f + '/' + n.trim()); };
+function mvFolder(f) {
+  const nn = (prompt('Yeni ad / yol:', f) || '').trim().replace(/^\/+|\/+$/g, '');
+  if (!nn || nn === f) return;
+  const ks = Object.keys(notes).filter(k => k.startsWith(f + '/'));
+  if (ks.some(k => notes[nn + k.slice(f.length)])) { alert('Bu adda qeyd artıq var'); return; }
+  for (const k of ks) {
+    const nk = nn + k.slice(f.length); notes[nk] = notes[k]; delete notes[k];
+    for (const x in notes) notes[x].b = notes[x].b.replace(/\[\[([^\]|#]+)([^\]]*)\]\]/g, (m, a, r) => a.trim() === k ? `[[${nk}${r}]]` : m);
+    if (cur === k) cur = nk; tabs = tabs.map(t => t === k ? nk : t);
+  }
+  const re = x => x === f || x.startsWith(f + '/') ? nn + x.slice(f.length) : x;
+  folders = folders.map(re); shut = shut.map(re); save(); sv2(); drawAll();
+}
+function delFolder(f) {
+  const ks = Object.keys(notes).filter(k => k.startsWith(f + '/'));
+  if (!confirm(`"${f}" qovluğu və içindəki ${ks.length} qeyd silinsin?`)) return;
+  ks.forEach(k => delete notes[k]);
+  const keep = x => !(x === f || x.startsWith(f + '/')); folders = folders.filter(keep); shut = shut.filter(keep);
+  if (!Object.keys(notes).length) notes['Yeni qeyd'] = { b: '# Yeni qeyd\n', t: Date.now() };
+  if (!notes[cur]) cur = Object.keys(notes)[0]; save(); sv2(); drawAll();
+}
+$('#nf').onclick = () => newFolder('');
+const cm = document.createElement('div'); cm.id = 'cm'; document.body.appendChild(cm);
+function menu(e, items) {
+  e.preventDefault();
+  cm.innerHTML = items.map((i, k) => `<div data-k="${k}">${i[0]}</div>`).join('');
+  cm.style.display = 'block'; cm.style.left = Math.min(e.clientX, innerWidth - 200) + 'px'; cm.style.top = Math.min(e.clientY, innerHeight - items.length * 32 - 12) + 'px';
+  cm.onclick = ev => { const k = ev.target.dataset.k; if (k != null) { cm.style.display = 'none'; items[k][1](); } };
+}
+document.addEventListener('click', e => { if (!cm.contains(e.target)) cm.style.display = 'none'; });
+$('#tree').oncontextmenu = e => {
+  const fo = e.target.closest('.fo[data-f]'), it = e.target.closest('.it');
+  if (fo) { const f = fo.dataset.f; menu(e, [['Yeni qeyd', () => newNoteIn(f)], ['Yeni qovluq', () => newFolder(f)], ['Adını dəyiş / köçür', () => mvFolder(f)], ['Sil', () => delFolder(f)]]); }
+  else if (it) { const n = it.dataset.n; menu(e, [['Aç', () => openNote(n)], ['Adını dəyiş / köçür', () => { openNote(n); $('#ren').click(); }], ['Sil', () => { openNote(n); $('#del').click(); }]]); }
+  else menu(e, [['Yeni qeyd', () => $('#new').click()], ['Yeni qovluq', () => newFolder('')]]);
+};
 
 drawAll();
 </script>
