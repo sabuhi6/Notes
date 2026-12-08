@@ -7,7 +7,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
 <style>
-:root{--bg:#fafafa;--bg2:#f0f0f3;--tx:#222;--mu:#777;--ac:#7c5cdb;--bd:#ddd;color-scheme:light}
+:root{--bg:#fff;--bg2:#f6f6f6;--tx:#2c2c2c;--mu:#8a8a8a;--ac:#7c5cdb;--bd:#e3e3e3;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#1e1e1e;--bg2:#262626;--tx:#dcddde;--mu:#999;--ac:#a78bfa;--bd:#363636;color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -22,7 +22,8 @@ button:hover{border-color:var(--ac)}
 .tg{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--bd);cursor:pointer}
 .tg.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 #tree{flex:1;overflow:auto;padding:4px 6px}
-.fo{color:var(--mu);font-size:12px;margin:10px 6px 2px}
+.fo{color:var(--mu);font-size:12px;margin:8px 6px 2px;display:flex;justify-content:space-between;cursor:pointer}
+.fo b{padding:0 6px;color:var(--ac);font-weight:400}
 .it{padding:3px 10px;border-radius:5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it:hover{background:var(--bd)}
 .it.on{background:var(--ac);color:#fff}
@@ -56,25 +57,84 @@ body.open #side{transform:none;box-shadow:0 0 30px #0006}
 #menu{display:block}
 body.m-split #pv{display:none}
 }
+
+:root[data-t=dark]{--bg:#1e1e1e;--bg2:#262626;--tx:#dcddde;--mu:#999;--ac:#a78bfa;--bd:#363636;color-scheme:dark}
+:root[data-t=light]{--bg:#fff;--bg2:#f6f6f6;--tx:#2c2c2c;--mu:#8a8a8a;--ac:#7c5cdb;--bd:#e3e3e3;color-scheme:light}
+#ov{position:fixed;inset:0;background:#0007;z-index:20;display:none;align-items:flex-start;justify-content:center;padding-top:12vh}
+#ov.on{display:flex}
+#pal{background:var(--bg);border:1px solid var(--bd);border-radius:10px;width:min(560px,92vw);padding:10px}
+#pl{max-height:50vh;overflow:auto;margin-top:6px}
+#pl div{padding:5px 8px;border-radius:5px;cursor:pointer}
+#pl div.on{background:var(--ac);color:#fff}
+#gr{position:fixed;inset:4vh 4vw;background:var(--bg);border:1px solid var(--bd);border-radius:10px;z-index:15;display:none}
+#gr.on{display:block}
+#gc{width:100%;height:100%}
+.co{border-left:4px solid var(--ac);background:var(--bg2);padding:6px 12px;border-radius:4px;margin:10px 0}
+.co b{display:block;text-transform:capitalize}
+.em{border:1px solid var(--bd);border-radius:6px;padding:4px 14px;margin:10px 0}
+#ol a{display:block;color:var(--tx);cursor:pointer}
+.mermaid{text-align:center}
+
+:root{--sel:#e4e4e4}
+@media(prefers-color-scheme:dark){:root{--sel:#3b3b3b}}
+:root[data-t=dark]{--sel:#3b3b3b}
+:root[data-t=light]{--sel:#e4e4e4}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif}
+#rb{display:none;flex-direction:column;align-items:center;gap:4px;padding:8px 0;background:var(--bg2);border-right:1px solid var(--bd)}
+#rb button,.tl button,.bot button,#bar button{border:0;background:none;color:var(--mu)}
+#rb button{width:32px;height:32px;font-size:17px;padding:0;border-radius:6px}
+#rb button:hover,.tl button:hover,.bot button:hover,#bar button:hover{background:var(--sel);color:var(--tx)}
+.tl{justify-content:center;gap:10px;padding-bottom:2px!important}
+.tl button{font-size:17px;padding:3px 8px}
+.it{font-size:13.5px}
+.it.on{background:var(--sel);color:var(--tx)}
+.fo{font-size:13.5px;color:var(--tx);margin:2px 6px}
+.fo:hover{background:var(--bd)}
+@media(hover:hover){.fo b{opacity:0}.fo:hover b{opacity:1}}
+.bot{align-items:center}
+#side{min-width:0;overflow:hidden}
+#tabs{display:flex;gap:2px;background:var(--bg2);border-bottom:1px solid var(--bd);overflow-x:auto;padding:5px 8px 0}
+.tb{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:6px 6px 0 0;font-size:13px;color:var(--mu);cursor:pointer;white-space:nowrap;max-width:210px}
+.tb span{overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.tb.on{background:var(--bg);color:var(--tx)}
+.tb i{font-style:normal;opacity:.5;padding:0 2px}
+.tb:hover i{opacity:1}
+#bar{border:0;padding:4px 14px}
+#title{font-weight:400;font-size:13px;color:var(--mu)}
+#title b{font-weight:400;color:var(--tx)}
+#pv{font-size:16px;line-height:1.55}
+#pv h1{font-size:2em;font-weight:700;margin:.3em 0 .5em}
+#pv h2{font-size:1.5em}#pv h3{font-size:1.2em}
+#pv li::marker{color:var(--mu)}
+#pv ul,#pv ol{padding-left:1.5em}
+body.m-read #pv{max-width:none;margin:0}
+body.m-read #pv,body.m-edit #ed{padding-left:max(26px,calc((100% - 720px)/2));padding-right:max(26px,calc((100% - 720px)/2))}
+main{position:relative}
+#sb{position:absolute;right:14px;bottom:8px;font-size:12px;color:var(--mu);background:var(--bg2);padding:2px 10px;border-radius:6px;pointer-events:none}
+@media(min-width:701px){
+body{grid-template-columns:44px 290px 1fr}
+body.noside{grid-template-columns:44px 0 1fr}
+body.noside #side{border:0}
+#rb{display:flex}
+}
+@media(max-width:700px){#sb{display:none}}
 </style>
 </head>
 <body class="m-split">
+<nav id="rb"><button id="rb-side" title="Sidebar">▤</button><button id="rb-search" title="Axtar">⌕</button><button id="rb-graph" title="Graph (Ctrl+G)">⑂</button><button id="rb-daily" title="Bugünkü qeyd">▦</button><button id="rb-tpl" title="Template">❏</button><button id="rb-cmd" title="Əmrlər (Ctrl+P)">⌘</button><button id="rb-theme" title="Tema" style="margin-top:auto">◐</button></nav>
 <aside id="side">
-  <div class="top"><input id="q" placeholder="Axtar…"><button id="new" title="Yeni qeyd">＋</button></div>
+  <div class="top tl"><button id="new" title="Yeni qeyd">✎</button><button id="nf" title="Yeni qovluq">⊞</button><button id="ca" title="Hamısını yığ / aç">⇅</button></div>
+  <div class="top"><input id="q" placeholder="Axtar…"></div>
   <div id="tags"></div>
   <div id="tree"></div>
-  <div class="bot">
-    <button id="exp">Export</button>
-    <button id="imp">Import</button>
-    <button id="gh">GitHub</button>
-    <input id="file" type="file" accept=".md,.json" multiple hidden>
-  </div>
+  <div class="bot"><span style="flex:1;font-weight:600">Qeydlər</span><button id="exp" title="Export">↓</button><button id="imp" title="Import">↑</button><button id="gh" title="GitHub sinxronizasiya">⚙</button><input id="file" type="file" accept=".md,.json" multiple hidden></div>
 </aside>
 <main>
+  <div id="tabs"></div>
   <div id="bar">
     <button id="menu">☰</button>
     <div id="title"></div>
-    <button id="mode" title="Rejim">Split</button>
+    <button id="cp" title="Əmrlər (Ctrl+P)">⌘</button><button id="gb" title="Graph (Ctrl+G)">Graph</button><button id="mode" title="Rejim">Split</button>
     <button id="ren">Ad</button>
     <button id="del">Sil</button>
   </div>
@@ -82,7 +142,10 @@ body.m-split #pv{display:none}
     <textarea id="ed" spellcheck="false" placeholder="Yaz… [[başqa qeyd]] ilə əlaqələndir, #teq əlavə et"></textarea>
     <div id="pv"></div>
   </div>
+<div id="sb"></div>
 </main>
+<div id="ov"><div id="pal"><input id="pi"><div id="pl"></div></div></div>
+<div id="gr"><button id="gx" style="position:absolute;right:10px;top:10px">✕</button><canvas id="gc"></canvas></div>
 <dialog id="dlg">
   <h3 style="margin-top:0">GitHub sinxronizasiya</h3>
   <label>Repo (istifadəçi/repo)</label><input id="g-repo">
@@ -103,6 +166,8 @@ let notes = JSON.parse(localStorage.getItem('notes') || 'null') || {
 };
 let cur = localStorage.getItem('cur'); if (!notes[cur]) cur = Object.keys(notes)[0];
 let mode = localStorage.getItem('mode') || 'split', activeTag = null;
+let tabs = JSON.parse(localStorage.getItem('tabs') || '[]');
+let folders = JSON.parse(localStorage.getItem('folders') || '[]'), shut = JSON.parse(localStorage.getItem('shut') || '[]');
 const save = () => { localStorage.setItem('notes', JSON.stringify(notes)); localStorage.setItem('cur', cur); };
 const tagsOf = b => [...new Set([...b.matchAll(/(?:^|\s)#([\p{L}\d_\/-]+)/gu)].map(m => m[1]))];
 const linksOf = b => [...b.matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)].map(m => m[1].trim());
@@ -113,11 +178,19 @@ function drawTree() {
   const names = Object.keys(notes)
     .filter(n => (!q || n.toLowerCase().includes(q) || notes[n].b.toLowerCase().includes(q)) && (!activeTag || tagsOf(notes[n].b).includes(activeTag)))
     .sort((a, b) => fold(a).localeCompare(fold(b)) || a.localeCompare(b));
-  let h = '', last = '';
-  for (const n of names) {
-    const f = fold(n);
-    if (f !== last) { if (f) h += `<div class="fo">📁 ${esc(f)}</div>`; last = f; }
-    h += `<div class="it${n === cur ? ' on' : ''}" data-n="${esc(n)}">${esc(n.split('/').pop())}</div>`;
+  const item = (n, d) => `<div class="it${n === cur ? ' on' : ''}" data-n="${esc(n)}" style="padding-left:${10 + d * 12}px">${esc(n.split('/').pop())}</div>`;
+  const byF = {}; names.forEach(n => (byF[fold(n)] ??= []).push(n));
+  const fset = new Set();
+  [...Object.keys(notes).map(fold), ...folders].forEach(f => { const p = f.split('/'); if (p[0]) for (let i = 1; i <= p.length; i++) fset.add(p.slice(0, i).join('/')); });
+  const filt = q || activeTag;
+  let h = (byF[''] || []).map(n => item(n, 0)).join('');
+  for (const f of [...fset].sort()) {
+    const p = f.split('/'), d = p.length - 1, inside = n => fold(n) === f || fold(n).startsWith(f + '/');
+    if (filt && !names.some(inside)) continue;
+    if (p.slice(0, -1).some((_, i) => shut.includes(p.slice(0, i + 1).join('/')))) continue;
+    const sh = shut.includes(f), empty = !Object.keys(notes).some(inside);
+    h += `<div class="fo" data-f="${esc(f)}" style="padding-left:${d * 12}px"><span>${sh ? '▸' : '▾'} ${esc(p[d])}</span><span>${empty ? `<b data-del="${esc(f)}" title="Boş qovluğu sil">✕</b>` : ''}<b data-add="${esc(f)}" title="Bu qovluqda yeni qeyd">＋</b></span></div>`;
+    if (!sh) h += (byF[f] || []).map(n => item(n, d + 1)).join('');
   }
   $('#tree').innerHTML = h || '<div class="fo">Heç nə tapılmadı</div>';
   const all = [...new Set(Object.values(notes).flatMap(x => tagsOf(x.b)))].sort();
@@ -125,26 +198,37 @@ function drawTree() {
 }
 
 function drawPreview() {
-  const b = notes[cur].b.replace(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, (m, a, al) =>
-    `<a href="#" class="wl${notes[a.trim()] ? '' : ' no'}" data-n="${esc(a.trim())}">${esc(al || a.trim())}</a>`);
+  const fm = x => x.replace(/^---\n[\s\S]*?\n---\n/, '');
+  const plain = x => x.replace(/!?\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, (m, a, al) => al || a);
+  let b = fm(notes[cur].b)
+    .replace(/!\[\[([^\]|#]+)(?:#[^\]|]*)?\]\]/g, (m, a) => { a = a.trim(); return notes[a] ? '<div class="em"><b>' + esc(a) + '</b>' + marked.parse(plain(fm(notes[a].b))).replace(/\n\s*\n/g, '\n') + '</div>' : '<i>' + esc(a) + ' tapılmadı</i>'; })
+    .replace(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, (m, a, al) => { const [n, h] = a.split('#'); return `<a href="#" class="wl${notes[n.trim()] ? '' : ' no'}" data-n="${esc(n.trim())}" data-h="${esc(h || '')}">${esc(al || a.trim())}</a>`; });
+  const h = DOMPurify.sanitize(marked.parse(b)).replace(/<blockquote>\s*<p>\[!(\w+)\]([^\n<]*)\n?([\s\S]*?)<\/p>\s*<\/blockquote>/g, (m, ty, t, r) => `<div class="co"><b>${t.trim() || ty}</b>${r}</div>`);
+  const heads = [...notes[cur].b.matchAll(/^(#{1,6})\s+(.+)$/gm)];
   const back = Object.keys(notes).filter(n => n !== cur && linksOf(notes[n].b).includes(cur));
-  $('#pv').innerHTML = DOMPurify.sanitize(marked.parse(b)) +
-    `<div id="bl"><b>Backlinks (${back.length})</b>${back.map(n => `<a class="wl" data-n="${esc(n)}">${esc(n)}</a>`).join('')}</div>`;
+  const t = cur.split('/').pop().toLowerCase();
+  const un = Object.keys(notes).filter(n => n !== cur && !back.includes(n) && notes[n].b.toLowerCase().includes(t));
+  const lk = a => a.map(n => `<a class="wl" data-n="${esc(n)}">${esc(n)}</a>`).join('');
+  $('#pv').innerHTML = h + `<div id="bl"><div id="ol"><b>Outline</b>${heads.map(m => `<a data-hd="${esc(m[2].trim())}" style="padding-left:${(m[1].length - 1) * 12}px">${esc(m[2].trim())}</a>`).join('')}</div><br><b>Backlinks (${back.length})</b>${lk(back)}<br><b>Linksiz xatırlamalar (${un.length})</b>${lk(un)}</div>`;
+  $('#pv').querySelectorAll('input[type=checkbox]').forEach(c => c.disabled = !!c.closest('.em'));
+  clearTimeout(xt); xt = setTimeout(extras, 500);
+  const w = notes[cur].b.trim().split(/\s+/).filter(Boolean).length;
+  $('#sb').textContent = `${back.length} geri bağlantı · ${w} kəlimə · ${notes[cur].b.length} simvol`;
 }
 
 function drawAll() {
-  $('#title').textContent = cur;
+  { const p = cur.split('/'); $('#title').innerHTML = p.slice(0, -1).map(x => esc(x) + ' / ').join('') + '<b>' + esc(p[p.length - 1]) + '</b>'; }
   if ($('#ed').value !== notes[cur].b) $('#ed').value = notes[cur].b;
   document.body.classList.remove('m-edit', 'm-split', 'm-read');
   document.body.classList.add('m-' + mode);
   $('#mode').textContent = { split: 'Split', edit: 'Redaktə', read: 'Oxu' }[mode];
-  drawTree(); drawPreview();
+  drawTabs(); drawTree(); drawPreview();
 }
 
-function openNote(n) {
-  n = n.trim(); if (!n) return;
+function openNote(n, h) {
+  n = n.trim(); if (!n || n.endsWith('/')) return;
   if (!notes[n]) notes[n] = { b: '# ' + n.split('/').pop() + '\n\n', t: Date.now() };
-  cur = n; save(); document.body.classList.remove('open'); drawAll();
+  cur = n; save(); document.body.classList.remove('open'); drawAll(); if (h) setTimeout(() => scrollH(h), 50);
 }
 
 let timer;
@@ -157,10 +241,34 @@ $('#ed').onkeydown = e => {
   if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '  '); }
 };
 $('#q').oninput = drawTree;
-$('#tree').onclick = e => { const n = e.target.dataset.n; if (n) openNote(n); };
+$('#tree').onclick = e => {
+  const t = e.target, d = t.dataset, sv = () => { localStorage.setItem('folders', JSON.stringify(folders)); localStorage.setItem('shut', JSON.stringify(shut)); };
+  if (d.add) { const n = prompt('Qeydin adı (' + d.add + '/ içində):'); if (n && n.trim()) openNote(d.add + '/' + n.trim()); return; }
+  if (d.del) { folders = folders.filter(x => x !== d.del && !x.startsWith(d.del + '/')); sv(); drawTree(); return; }
+  if (d.n) { openNote(d.n); return; }
+  const f = t.closest('[data-f]');
+  if (f) { const k = f.dataset.f; shut = shut.includes(k) ? shut.filter(x => x !== k) : [...shut, k]; sv(); drawTree(); }
+};
+$('#nf').onclick = () => {
+  const f = (prompt('Qovluğun adı (alt qovluq üçün: A/B):') || '').trim().replace(/^\/+|\/+$/g, '');
+  if (!f) return;
+  if (!folders.includes(f)) folders.push(f);
+  localStorage.setItem('folders', JSON.stringify(folders)); drawTree();
+  const n = prompt('Bu qovluqda ilk qeydin adı (boş burax — sonra əlavə edərsən):');
+  if (n && n.trim()) openNote(f + '/' + n.trim());
+};
 $('#tags').onclick = e => { const t = e.target.dataset.t; if (t) { activeTag = activeTag === t ? null : t; drawTree(); } };
-$('#pv').onclick = e => { const a = e.target.closest('a[data-n]'); if (a) { e.preventDefault(); openNote(a.dataset.n); } };
-$('#new').onclick = () => { const n = prompt('Qeydin adı (qovluq üçün: Qovluq/Ad):'); if (n) openNote(n); };
+$('#pv').onclick = e => {
+  const t = e.target;
+  if (t.type === 'checkbox' && !t.closest('.em')) {
+    const ix = [...$('#pv').querySelectorAll('input[type=checkbox]')].filter(c => !c.closest('.em')).indexOf(t); let i = 0;
+    notes[cur].b = notes[cur].b.replace(/^(\s*[-*+]\s+\[)([ xX])(\])/gm, (m, a, x, z) => i++ === ix ? a + (x === ' ' ? 'x' : ' ') + z : m);
+    $('#ed').value = notes[cur].b; save(); drawPreview(); return;
+  }
+  const a = t.closest('a[data-n]');
+  if (a) { e.preventDefault(); openNote(a.dataset.n, a.dataset.h); } else if (t.dataset.hd) scrollH(t.dataset.hd);
+};
+$('#new').onclick = () => { const n = prompt('Qeydin adı (qovluq üçün: Qovluq/Ad):', fold(cur) ? fold(cur) + '/' : ''); if (n) openNote(n); };
 $('#menu').onclick = () => document.body.classList.toggle('open');
 $('#mode').onclick = () => { mode = { split: 'edit', edit: 'read', read: 'split' }[mode]; localStorage.setItem('mode', mode); drawAll(); };
 $('#ren').onclick = () => {
@@ -233,6 +341,113 @@ $('#pull').onclick = async () => {
     save(); drawAll(); st(`${files.length} qeyd çəkildi ✓`);
   } catch (e) { st(e.message); }
 };
+
+/* ---- v2: palette, graph, daily, templates, theme, extras ---- */
+let xt, kx, mm, psrc, psel = 0, pit = [];
+const scrollH = t => { const el = [...$('#pv').querySelectorAll('h1,h2,h3,h4,h5,h6')].find(x => x.textContent.trim() === t.trim()); if (el) el.scrollIntoView({ behavior: 'smooth' }); };
+const lib = u => new Promise(r => { const s = document.createElement('script'); s.src = u; s.onload = r; s.onerror = r; document.head.appendChild(s); });
+async function extras() {
+  const p = $('#pv'), dark = matchMedia('(prefers-color-scheme:dark)').matches || document.documentElement.dataset.t === 'dark';
+  const mer = [...p.querySelectorAll('code.language-mermaid')];
+  if (mer.length) {
+    mm = mm || lib('https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js'); await mm;
+    if (window.mermaid) { mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' }); mer.forEach(c => { const d = document.createElement('div'); d.className = 'mermaid'; d.textContent = c.textContent; c.closest('pre').replaceWith(d); }); try { await mermaid.run({ nodes: p.querySelectorAll('.mermaid') }); } catch (e) {} }
+  }
+  if (/\$[^$\n]+\$|\$\$/.test(notes[cur].b)) {
+    kx = kx || (document.head.insertAdjacentHTML('beforeend', '<link rel=stylesheet href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">'), lib('https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js').then(() => lib('https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js'))); await kx;
+    if (window.renderMathInElement) renderMathInElement(p, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
+  }
+}
+function pal(src, ph) { psrc = src; $('#ov').classList.add('on'); $('#pi').value = ''; $('#pi').placeholder = ph; pfill(); $('#pi').focus(); }
+function pfill() { const q = $('#pi').value.trim().toLowerCase(); pit = psrc().filter(i => i[0].toLowerCase().includes(q)); psel = 0; prender(); }
+const prender = () => $('#pl').innerHTML = pit.map((i, k) => `<div class="${k === psel ? 'on' : ''}" data-k="${k}">${esc(i[0])}</div>`).join('');
+const pgo = k => { const i = pit[k]; if (i) { $('#ov').classList.remove('on'); i[1](); } };
+$('#pi').oninput = pfill;
+$('#pi').onkeydown = e => {
+  if (e.key === 'ArrowDown') { psel = Math.min(psel + 1, pit.length - 1); prender(); e.preventDefault(); }
+  else if (e.key === 'ArrowUp') { psel = Math.max(psel - 1, 0); prender(); e.preventDefault(); }
+  else if (e.key === 'Enter') pgo(psel);
+  else if (e.key === 'Escape') $('#ov').classList.remove('on');
+};
+$('#pl').onclick = e => { if (e.target.dataset.k) pgo(+e.target.dataset.k); };
+$('#ov').onclick = e => { if (e.target.id === 'ov') $('#ov').classList.remove('on'); };
+
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const daily = () => openNote('Daily/' + today());
+function insert(txt) {
+  const ta = $('#ed'); txt = txt.replace(/{{date}}/g, today()).replace(/{{title}}/g, cur.split('/').pop());
+  ta.setRangeText(txt, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); ta.focus();
+}
+function tpl() {
+  const l = Object.keys(notes).filter(n => n.startsWith('Templates/'));
+  if (!l.length) { notes['Templates/Gündəlik'] = { b: '## {{title}}\n\n**Tarix:** {{date}}\n\n- [ ] \n', t: Date.now() }; save(); drawAll(); alert('Templates/Gündəlik yaradıldı. Öz template-lərini Templates/ qovluğunda yarat.'); return; }
+  pal(() => l.map(n => [n.slice(10), () => insert(notes[n].b)]), 'Template seç…');
+}
+function theme() {
+  const r = document.documentElement, d = (r.dataset.t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')) === 'dark';
+  r.dataset.t = d ? 'light' : 'dark'; localStorage.setItem('t', r.dataset.t); drawPreview();
+}
+if (localStorage.getItem('t')) document.documentElement.dataset.t = localStorage.getItem('t');
+const files = () => { const v = $('#pi').value.trim(); return Object.keys(notes).sort().map(n => [n, () => openNote(n)]).concat(v ? [['＋ Yarat: ' + v, () => openNote(v)]] : []); };
+const CMDS = [['Yeni qeyd', () => $('#new').click()], ['Bugünkü qeyd (daily)', daily], ['Template əlavə et', tpl], ['Graph view', () => graph()], ['Rejim dəyiş', () => $('#mode').click()], ['Tema dəyiş', theme], ['GitHub sinxronizasiya', () => $('#gh').click()], ['Export', () => $('#exp').click()], ['Import', () => $('#imp').click()]];
+$('#cp').onclick = () => pal(() => CMDS, 'Əmr…');
+$('#gb').onclick = () => graph();
+document.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey;
+  if (c && k === 'o') { e.preventDefault(); pal(files, 'Qeydə keç…'); }
+  else if (c && k === 'p') { e.preventDefault(); pal(() => CMDS, 'Əmr…'); }
+  else if (c && k === 'g') { e.preventDefault(); graph(); }
+  else if (e.key === 'Escape') $('#gr').classList.remove('on');
+});
+
+let graphOn = false;
+$('#gx').onclick = () => { graphOn = false; $('#gr').classList.remove('on'); };
+function graph() {
+  const gr = $('#gr'); gr.classList.add('on'); graphOn = true;
+  const cv = $('#gc'), x = cv.getContext('2d'); cv.width = cv.clientWidth; cv.height = cv.clientHeight;
+  const W = cv.width, H = cv.height, names = Object.keys(notes), idx = {}; names.forEach((n, i) => idx[n] = i);
+  const V = names.map(n => ({ n, x: W / 2 + (Math.random() - .5) * 300, y: H / 2 + (Math.random() - .5) * 300, vx: 0, vy: 0, d: 0 })), E = [];
+  names.forEach((n, i) => new Set(linksOf(notes[n].b)).forEach(l => { if (l in idx && l !== n) { E.push([i, idx[l]]); V[i].d++; V[idx[l]].d++; } }));
+  const cs = getComputedStyle(document.documentElement), ac = cs.getPropertyValue('--ac'), tx = cs.getPropertyValue('--tx'), bd = cs.getPropertyValue('--mu');
+  (function tick() {
+    if (!graphOn) return;
+    for (const a of V) for (const b of V) if (a !== b) { const dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy + .5; a.vx += dx * 3000 / d2 / Math.sqrt(d2); a.vy += dy * 3000 / d2 / Math.sqrt(d2); }
+    for (const [i, j] of E) { const a = V[i], b = V[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = (d - 90) * .01; a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f; }
+    for (const a of V) { a.vx += (W / 2 - a.x) * .004; a.vy += (H / 2 - a.y) * .004; a.vx *= .85; a.vy *= .85; a.x += a.vx; a.y += a.vy; }
+    x.clearRect(0, 0, W, H); x.strokeStyle = bd; x.globalAlpha = .4;
+    for (const [i, j] of E) { x.beginPath(); x.moveTo(V[i].x, V[i].y); x.lineTo(V[j].x, V[j].y); x.stroke(); }
+    x.globalAlpha = 1; x.font = '12px system-ui'; x.textAlign = 'center';
+    for (const a of V) { x.fillStyle = a.n === cur ? ac : bd; x.beginPath(); x.arc(a.x, a.y, 4 + a.d * 1.5, 0, 7); x.fill(); x.fillStyle = tx; x.fillText(a.n.split('/').pop(), a.x, a.y - 9 - a.d * 1.5); }
+    requestAnimationFrame(tick);
+  })();
+  cv.onclick = e => { const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; const v = V.find(a => Math.hypot(a.x - px, a.y - py) < 12 + a.d * 1.5); if (v) { graphOn = false; gr.classList.remove('on'); openNote(v.n); } };
+}
+
+/* ---- v3: tabs + ribbon ---- */
+function drawTabs() {
+  if (!tabs.includes(cur)) tabs.push(cur);
+  tabs = tabs.filter(n => notes[n]);
+  localStorage.setItem('tabs', JSON.stringify(tabs));
+  $('#tabs').innerHTML = tabs.map(n => `<div class="tb${n === cur ? ' on' : ''}" data-n="${esc(n)}"><span>${esc(n.split('/').pop())}</span><i data-x="${esc(n)}">×</i></div>`).join('') + '<div class="tb" id="tn">＋</div>';
+  const a = $('#tabs .on'); if (a) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+$('#tabs').onclick = e => {
+  const d = e.target.dataset;
+  if (e.target.id === 'tn') { $('#new').click(); return; }
+  if (d.x) { const i = tabs.indexOf(d.x); tabs.splice(i, 1); if (d.x === cur) openNote(tabs[i] || tabs[i - 1] || Object.keys(notes)[0]); else drawTabs(); return; }
+  const t = e.target.closest('[data-n]'); if (t) openNote(t.dataset.n);
+};
+$('#ca').onclick = () => {
+  const f = new Set(); [...Object.keys(notes).map(fold), ...folders].forEach(x => { const p = x.split('/'); if (p[0]) for (let i = 1; i <= p.length; i++) f.add(p.slice(0, i).join('/')); });
+  shut = shut.length ? [] : [...f]; localStorage.setItem('shut', JSON.stringify(shut)); drawTree();
+};
+$('#rb-side').onclick = () => document.body.classList.toggle('noside');
+$('#rb-search').onclick = () => { document.body.classList.remove('noside'); $('#q').focus(); };
+$('#rb-graph').onclick = () => graph();
+$('#rb-daily').onclick = daily;
+$('#rb-tpl').onclick = tpl;
+$('#rb-cmd').onclick = () => $('#cp').click();
+$('#rb-theme').onclick = theme;
 
 drawAll();
 </script>
