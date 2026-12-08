@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Qeydlər</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
 <style>
 :root{--bg:#fff;--bg2:#f6f6f6;--tx:#2c2c2c;--mu:#8a8a8a;--ac:#7c5cdb;--bd:#e3e3e3;color-scheme:light}
@@ -122,6 +123,11 @@ body.noside #side{border:0}
 #rb{display:flex}
 }
 @media(max-width:700px){#sb{display:none}}
+#login{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;align-items:center;justify-content:center}
+#login.on{display:flex}
+.lg{width:min(340px,90vw);display:flex;flex-direction:column;gap:10px}
+.lg p{color:#d33;font-size:13px;margin:0}
+.lg a{color:var(--mu);font-size:13px;text-align:center}
 </style>
 </head>
 <body class="m-split">
@@ -131,7 +137,7 @@ body.noside #side{border:0}
   <div class="top"><input id="q" placeholder="Axtar…"></div>
   <div id="tags"></div>
   <div id="tree"></div>
-  <div class="bot"><span style="flex:1;font-weight:600">Qeydlər <small style="font-weight:400;color:var(--mu)">v4</small></span><button id="exp" title="Export">↓</button><button id="imp" title="Import">↑</button><button id="gh" title="GitHub sinxronizasiya">⚙</button><input id="file" type="file" accept=".md,.json" multiple hidden></div>
+  <div class="bot"><span style="flex:1;font-weight:600">Qeydlər <small style="font-weight:400;color:var(--mu)">v6</small></span><small id="cl" style="color:var(--mu)"></small><button id="exp" title="Export">↓</button><button id="imp" title="Import">↑</button><button id="gh" title="GitHub sinxronizasiya">⚙</button><input id="file" type="file" accept=".md,.json" multiple hidden></div>
 </aside>
 <main>
   <div id="tabs"></div>
@@ -172,7 +178,7 @@ let cur = localStorage.getItem('cur'); if (!notes[cur]) cur = Object.keys(notes)
 let mode = localStorage.getItem('mode') || 'split', activeTag = null;
 let tabs = JSON.parse(localStorage.getItem('tabs') || '[]');
 let folders = JSON.parse(localStorage.getItem('folders') || '[]'), shut = JSON.parse(localStorage.getItem('shut') || '[]');
-const save = () => { localStorage.setItem('notes', JSON.stringify(notes)); localStorage.setItem('cur', cur); };
+const save = () => { localStorage.setItem('notes', JSON.stringify(notes)); localStorage.setItem('cur', cur); scheduleSync(); };
 const tagsOf = b => [...new Set([...b.matchAll(/(?:^|\s)#([\p{L}\d_\/-]+)/gu)].map(m => m[1]))];
 const linksOf = b => [...b.matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)].map(m => m[1].trim());
 const fold = n => n.includes('/') ? n.slice(0, n.lastIndexOf('/')) : '';
@@ -247,7 +253,7 @@ $('#ed').onkeydown = e => {
 };
 $('#q').oninput = drawTree;
 $('#tree').onclick = e => {
-  const t = e.target, d = t.dataset, sv = () => { localStorage.setItem('folders', JSON.stringify(folders)); localStorage.setItem('shut', JSON.stringify(shut)); };
+  const t = e.target, d = t.dataset, sv = () => sv2();
   if (d.addf) { newFolder(d.addf); return; }
   if (d.add) { const n = prompt('Qeydin adı (' + d.add + '/ içində):'); if (n && n.trim()) openNote(d.add + '/' + n.trim()); return; }
   if (d.del) { folders = folders.filter(x => x !== d.del && !x.startsWith(d.del + '/')); sv(); drawTree(); return; }
@@ -448,7 +454,7 @@ $('#rb-cmd').onclick = () => $('#cp').click();
 $('#rb-theme').onclick = theme;
 
 /* ---- v4: nested folders, folder rename/delete, context menu ---- */
-const sv2 = () => { localStorage.setItem('folders', JSON.stringify(folders)); localStorage.setItem('shut', JSON.stringify(shut)); };
+const sv2 = () => { localStorage.setItem('folders', JSON.stringify(folders)); localStorage.setItem('shut', JSON.stringify(shut)); scheduleSync(); };
 function newFolder(parent) {
   const f = (prompt(parent ? `Alt qovluğun adı (${parent}/ içində):` : 'Qovluğun adı (alt qovluq üçün: A/B):') || '').trim().replace(/^\/+|\/+$/g, '');
   if (!f) return;
@@ -494,7 +500,82 @@ $('#tree').oncontextmenu = e => {
   else menu(e, [['Yeni qeyd', () => $('#new').click()], ['Yeni qovluq', () => newFolder('')]]);
 };
 
+/* ---- v5: Supabase sync ---- */
+const SB_URL = 'https://prnqfonxpcumvmckcggy.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBybnFmb254cGN1bXZtY2tjZ2d5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2OTM3NzgsImV4cCI6MjExMjI2OTc3OH0.6ecjxhQQ5rMNhAlQ3hjnMwDMot7gLf5UXX9tr63gjxM';
+const SEED = { 'Xoş gəldin': '# Xoş gəldin', 'Nümunə/İlk qeyd': '# İlk qeyd' };
+let sb = null, uid = null, syncing = false, sy;
+let synced = JSON.parse(localStorage.getItem('sbSynced') || '{}');
+const hs = x => { let h = 5381; for (let i = 0; i < x.length; i++) h = (h * 33 ^ x.charCodeAt(i)) >>> 0; return x.length + ':' + h; };
+const localMap = () => { const o = {}; for (const p in notes) o[p] = notes[p].b; o['.folders'] = JSON.stringify(folders); return o; };
+const setCl = t => { const e = $('#cl'); if (e) e.textContent = t; };
+
+function scheduleSync() {
+  clearTimeout(sy);
+  sy = setTimeout(async () => {
+    if (!sb || !uid || syncing) return;
+    syncing = true; setCl('☁ …');
+    try { await pushDiff(); setCl('☁ ✓'); } catch (e) { console.error(e); setCl('☁ xəta'); }
+    syncing = false;
+  }, 1500);
+}
+async function pushDiff() {
+  const lm = localMap(), rows = [], now = new Date().toISOString();
+  for (const p in lm) { const h = hs(lm[p]); if (synced[p] !== h) rows.push({ path: p, body: lm[p], deleted: false, updated_at: now, _h: h }); }
+  for (const p in synced) if (!(p in lm)) rows.push({ path: p, body: '', deleted: true, updated_at: now, _h: null });
+  for (let i = 0; i < rows.length; i += 50) {
+    const part = rows.slice(i, i + 50);
+    const { error } = await sb.from('vault').upsert(part.map(({ _h, ...r }) => r), { onConflict: 'path' });
+    if (error) throw error;
+    part.forEach(r => { if (r._h === null) delete synced[r.path]; else synced[r.path] = r._h; });
+  }
+  localStorage.setItem('sbSynced', JSON.stringify(synced));
+}
+async function sync() {
+  if (!sb || !uid || syncing) return;
+  syncing = true; setCl('☁ …');
+  try {
+    const { data: rows, error } = await sb.from('vault').select('path,body,deleted,updated_at');
+    if (error) throw error;
+    if (!localStorage.getItem('sbInit')) {
+      if (rows.some(r => !r.deleted)) for (const p in SEED) if (notes[p] && notes[p].b.startsWith(SEED[p]) && !rows.some(r => r.path === p && !r.deleted)) delete notes[p];
+      localStorage.setItem('sbInit', '1');
+    }
+    let ch = false;
+    for (const r of rows) {
+      const p = r.path, rh = r.deleted ? null : hs(r.body), sh = synced[p] ?? null;
+      if (rh === sh) continue;
+      const lm = localMap(), lh = p in lm ? hs(lm[p]) : null, changed = lh !== sh;
+      if (!changed) {
+        if (p === '.folders') { if (!r.deleted) folders = JSON.parse(r.body || '[]'); }
+        else if (r.deleted) delete notes[p];
+        else notes[p] = { b: r.body, t: Date.parse(r.updated_at) || Date.now() };
+      } else if (lh !== rh && !r.deleted) {
+        if (p === '.folders') folders = [...new Set([...folders, ...JSON.parse(r.body || '[]')])];
+        else notes[p + ' (konflikt)'] = { b: r.body, t: Date.now() };
+      }
+      if (rh === null) delete synced[p]; else synced[p] = rh;
+      ch = true;
+    }
+    if (!Object.keys(notes).length) notes['Yeni qeyd'] = { b: '# Yeni qeyd\n', t: Date.now() };
+    if (!notes[cur]) cur = Object.keys(notes)[0];
+    save(); localStorage.setItem('folders', JSON.stringify(folders));
+    await pushDiff();
+    if (ch) drawAll();
+    setCl('☁ ✓');
+  } catch (e) { console.error(e); setCl('☁ xəta'); }
+  syncing = false;
+}
+async function initSb() {
+  if (!window.supabase) { setCl('oflayn'); return; }
+  sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  uid = 'open'; sync();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+setInterval(sync, 60000);
+CMDS.push(['Supabase: indi sinxronizasiya et', () => sync()]);
+
 drawAll();
+initSb();
 </script>
 </body>
 </html>
